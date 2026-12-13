@@ -1,0 +1,94 @@
+---
+title: "final project workspace"
+author: Rory Schaefer
+output: html_document
+date: "2026-11-30"
+---
+
+## Setup
+
+Libraries
+```{r}
+library(tidyverse)
+library(dplyr)
+library(ggplot2)
+library(modeest)
+library(ez)
+```
+
+Upload general data
+```{r}
+projDat <- read_csv("~/Downloads/2. Reasoning_Data.csv")
+```
+
+Note: no data cleaning required. Going to split up my data up further.
+
+Firstly, splitting my data into the two formats of question:
+
+Problem Solving Questions, conflict ver and no conflict ver
+```{r}
+probDat<- projDat |> filter(Task_format == "ps")
+
+probDatNoCon<- probDat |> filter(Conflict_version == "nocon")
+probDatCon<- probDat |> filter(Conflict_version == "con")
+```
+
+
+Vignette Questions, conflict ver and no conflict ver
+```{r}
+vigDat<- projDat |> filter(Task_format == "vig")
+
+vigDatNoCon<- vigDat |> filter(Conflict_version== "nocon")
+vigDatCon <- vigDat |> filter(Conflict_version == "con")
+```
+
+
+Then, making graphs of each format by confidence level and response time, colored by the task type
+
+Problem Solving Questions Graph - gen
+```{r}
+ggplot(probDat, aes(Confidence, Response_time, color = Task_type)) + geom_point() + theme_classic() + labs( x = "Confidence", y = "Response Time in Seconds", color = "Task Type") + scale_color_manual(values = c("mediumpurple", "springgreen3"), labels = c("Base Rate Task", "Conjunction Task")) + ggtitle("Problem Solving Task Format") +  coord_cartesian(xlim = c(0, 100), ylim = c(0, 250)) + geom_smooth(method = "lm")
+```
+
+
+Vignette Questions Graph - gen
+```{r}
+ggplot(vigDat, aes(Confidence, Response_time, color = Task_type)) + geom_point() + theme_classic() + labs( x = "Confidence", y = "Response Time in Seconds", color = "Task Type") + scale_color_manual(values = c("cornflowerblue", "darkorange"), labels = c("Base Rate Task", "Conjunction Task")) + ggtitle("Vignette Task Format") + coord_cartesian(xlim = c(0, 100), ylim = c(0, 250)) + geom_smooth(method = "lm")
+```
+
+Problem solving conflict questions graph
+```{r}
+ggplot(probDatCon, aes(Confidence, Response_time, color = Task_type)) + geom_point() + theme_classic() + labs( x = "Confidence", y = "Response Time in Seconds", color = "Task Type") + scale_color_manual(values = c("mediumpurple", "springgreen3"), labels = c("Base Rate Task", "Conjunction Task")) + ggtitle("Problem Solving Task Format With Conflict") +  coord_cartesian(xlim = c(0, 100), ylim = c(0, 250)) + geom_smooth(method = "lm")
+```
+
+Problem solving no conflict questions graph
+```{r}
+ggplot(probDatNoCon, aes(Confidence, Response_time, color = Task_type)) + geom_point() + theme_classic() + labs( x = "Confidence", y = "Response Time in Seconds", color = "Task Type") + scale_color_manual(values = c("mediumpurple4", "springgreen3"), labels = c("Base Rate Task", "Conjunction Task")) + ggtitle("Problem Solving Task Format Without Conflict") +  coord_cartesian(xlim = c(0, 100), ylim = c(0, 250)) + geom_smooth(method = "lm")
+```
+
+Vignette conflict graph
+```{r}
+ggplot(vigDatCon, aes(Confidence, Response_time, color = Task_type)) + geom_point() + theme_classic() + labs( x = "Confidence", y = "Response Time in Seconds", color = "Task Type") + scale_color_manual(values = c("cornflowerblue", "darkorange"), labels = c("Base Rate Task", "Conjunction Task")) + ggtitle("Vignette Task Format With Conflict") + coord_cartesian(xlim = c(0, 100), ylim = c(0, 250)) + geom_smooth(method = "lm")
+```
+
+Vignette no conflict graph
+```{r}
+ggplot(vigDatNoCon, aes(Confidence, Response_time, color = Task_type)) + geom_point() + theme_classic() + labs( x = "Confidence", y = "Response Time in Seconds", color = "Task Type") + scale_color_manual(values = c("dodgerblue3", "darkorange2"), labels = c("Base Rate Task", "Conjunction Task")) + ggtitle("Vignette Task Format Without Conflict") + coord_cartesian(xlim = c(0, 100), ylim = c(0, 250)) + geom_smooth(method = "lm")
+```
+
+Repeated measures ANOVA analyses for each question format, conflict version, and task type
+
+For Time
+```{r}
+timeAnova <- ezANOVA(data = projDat, dv = Response_time, wid = ID, within = .(Conflict_version, Task_type, Task_format))
+
+print(timeAnova)
+```
+
+
+For Confidence
+```{r}
+confidenceAnova <- ezANOVA(data = projDat, dv = Confidence, wid = ID, within = .(Conflict_version, Task_type, Task_format))
+
+print(confidenceAnova)
+```
